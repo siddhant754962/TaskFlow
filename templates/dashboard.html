@@ -1,0 +1,327 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | TaskFlow{% endblock %}
+
+{% block content %}
+
+<!-- WELCOME SECTION -->
+
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-10">
+
+    <div>
+        <p class="text-sm text-cyan-400 font-semibold mb-2">
+            YOUR PRODUCTIVITY SPACE
+        </p>
+
+        <h1 class="text-3xl md:text-4xl font-extrabold tracking-tight">
+            Dashboard <span class="gradient-text">Overview</span>
+        </h1>
+
+        <p class="text-slate-400 mt-3">
+            Organize your work. Focus on what matters.
+        </p>
+    </div>
+
+    <a href="{% url 'add_task' %}"
+       class="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-indigo-500 hover:bg-indigo-600 transition font-semibold shadow-lg shadow-indigo-500/20">
+
+        <span class="text-xl">+</span>
+        Create New Task
+
+    </a>
+
+</div>
+
+
+<!-- STATISTICS CARDS -->
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
+
+    <!-- TOTAL TASKS -->
+
+    <div class="glass-card rounded-2xl p-6">
+
+        <div class="flex justify-between items-center mb-5">
+
+            <p class="text-slate-400 text-sm font-medium">
+                Total Tasks
+            </p>
+
+            <div class="w-11 h-11 rounded-xl bg-indigo-500/15 flex items-center justify-center text-indigo-400 text-xl">
+                ◫
+            </div>
+
+        </div>
+
+        <h2 class="text-3xl font-bold">{{ total_tasks }}</h2>
+
+        <p class="text-xs text-slate-500 mt-3">
+            All your tasks
+        </p>
+
+    </div>
+
+
+    <!-- COMPLETED -->
+
+    <div class="glass-card rounded-2xl p-6">
+
+        <div class="flex justify-between items-center mb-5">
+
+            <p class="text-slate-400 text-sm font-medium">
+                Completed
+            </p>
+
+            <div class="w-11 h-11 rounded-xl bg-emerald-500/15 flex items-center justify-center text-emerald-400 text-xl">
+                ✓
+            </div>
+
+        </div>
+
+        <h2 class="text-3xl font-bold">{{ completed_tasks }}</h2>
+
+        <p class="text-xs text-emerald-400 mt-3">
+            Tasks completed
+        </p>
+
+    </div>
+
+
+    <!-- PENDING -->
+
+    <div class="glass-card rounded-2xl p-6">
+
+        <div class="flex justify-between items-center mb-5">
+
+            <p class="text-slate-400 text-sm font-medium">
+                Pending
+            </p>
+
+            <div class="w-11 h-11 rounded-xl bg-amber-500/15 flex items-center justify-center text-amber-400 text-xl">
+                ◷
+            </div>
+
+        </div>
+
+        <h2 class="text-3xl font-bold">{{ pending_tasks }}</h2>
+
+        <p class="text-xs text-amber-400 mt-3">
+            Tasks remaining
+        </p>
+
+    </div>
+
+
+    <!-- HIGH PRIORITY -->
+
+    <div class="glass-card rounded-2xl p-6">
+
+        <div class="flex justify-between items-center mb-5">
+
+            <p class="text-slate-400 text-sm font-medium">
+                High Priority
+            </p>
+
+            <div class="w-11 h-11 rounded-xl bg-rose-500/15 flex items-center justify-center text-rose-400 text-xl">
+                !
+            </div>
+
+        </div>
+
+        <h2 class="text-3xl font-bold">{{ high_priority_tasks }}</h2>
+
+        <p class="text-xs text-rose-400 mt-3">
+            Needs attention
+        </p>
+
+    </div>
+
+</div>
+
+
+<!-- PRODUCTIVITY SECTION -->
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-10">
+
+    <div class="glass-card rounded-2xl p-7 lg:col-span-2">
+
+        <div class="flex justify-between items-center mb-7">
+
+            <div>
+                <h2 class="text-xl font-bold">
+                    Productivity Overview
+                </h2>
+
+                <p class="text-sm text-slate-400 mt-1">
+                    Your task completion progress
+                </p>
+            </div>
+
+            <span class="text-sm text-cyan-400 font-semibold">
+                {{ progress }}%
+            </span>
+
+        </div>
+
+        <div class="w-full bg-slate-700 rounded-full h-3 overflow-hidden">
+
+            <div class="bg-gradient-to-r from-indigo-500 to-cyan-400 h-3 rounded-full"
+                 style="width: {{ progress }}%">
+            </div>
+
+        </div>
+
+        <div class="flex justify-between mt-4 text-sm">
+
+            <span class="text-slate-400">
+                {{ completed_tasks }} of {{ total_tasks }} tasks completed
+            </span>
+
+            <span class="text-emerald-400">
+                Keep going!
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <div class="glass-card rounded-2xl p-7">
+
+        <h2 class="text-xl font-bold mb-3">
+            Stay Focused
+        </h2>
+
+        <p class="text-sm text-slate-400 leading-6">
+            Small progress every day leads to big achievements.
+            Keep organizing your tasks and stay productive.
+        </p>
+
+        <div class="mt-6 text-4xl">
+            🚀
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- RECENT TASKS -->
+
+<div class="glass-card rounded-2xl p-7">
+
+    <div class="flex justify-between items-center mb-6">
+
+        <div>
+            <h2 class="text-xl font-bold">
+                Recent Tasks
+            </h2>
+
+            <p class="text-sm text-slate-400 mt-1">
+                Your latest activities
+            </p>
+        </div>
+
+       <a href="{% url 'all_tasks' %}"
+   class="text-sm text-cyan-400 hover:text-cyan-300 font-semibold">
+    View All →
+</a>
+
+    </div>
+
+    
+{% if recent_tasks %}
+
+    <div class="space-y-4">
+
+        {% for task in recent_tasks %}
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-slate-800/60 border border-slate-700/50">
+
+            <div class="flex items-center gap-4">
+
+                <div class="w-10 h-10 rounded-xl bg-indigo-500/15 flex items-center justify-center text-indigo-400">
+                    ✓
+                </div>
+
+                <div>
+                    <h3 class="font-semibold {% if task.is_completed %}line-through text-slate-500{% endif %}">
+                        {{ task.title }}
+                    </h3>
+
+                    <p class="text-xs text-slate-400 mt-1">
+                        {{ task.created_at|date:"d M Y" }}
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="flex items-center gap-3">
+
+                <span class="text-xs px-3 py-1 rounded-full
+                    {% if task.priority == 'high' %}
+                        bg-rose-500/15 text-rose-400
+                    {% elif task.priority == 'medium' %}
+                        bg-amber-500/15 text-amber-400
+                    {% else %}
+                        bg-emerald-500/15 text-emerald-400
+                    {% endif %}">
+                    {{ task.get_priority_display }}
+                </span>
+
+                <span class="text-xs px-3 py-1 rounded-full
+                    {% if task.is_completed %}
+                        bg-emerald-500/15 text-emerald-400
+                    {% else %}
+                        bg-indigo-500/15 text-indigo-400
+                    {% endif %}">
+                    {% if task.is_completed %}
+                        Completed
+                    {% else %}
+                        Pending
+                    {% endif %}
+                </span>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+{% else %}
+
+    <div class="text-center py-12">
+
+        <div class="text-5xl mb-4">📋</div>
+
+        <h3 class="text-lg font-semibold">
+            No tasks yet
+        </h3>
+
+        <p class="text-sm text-slate-400 mt-2">
+            Start by creating your first task.
+        </p>
+
+    </div>
+
+{% endif %}
+
+
+        <div class="text-5xl mb-4">📋</div>
+
+        <h3 class="text-lg font-semibold">
+            Your tasks will appear here
+        </h3>
+
+        <p class="text-sm text-slate-400 mt-2">
+            Start by creating your first task.
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}

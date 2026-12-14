@@ -1,0 +1,390 @@
+
+{% extends 'base.html' %}
+
+{% block title %}All Tasks | TaskFlow{% endblock %}
+
+{% block content %}
+
+<!-- PAGE HEADER -->
+
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-5 mb-10">
+
+    <div>
+        <p class="text-sm text-cyan-400 font-semibold mb-2">
+            TASK MANAGEMENT
+        </p>
+
+        <h1 class="text-3xl md:text-4xl font-extrabold">
+            All <span class="gradient-text">Tasks</span>
+        </h1>
+
+        <p class="text-slate-400 mt-3">
+            Manage, organize and track all your activities.
+        </p>
+    </div>
+
+    <a href="{% url 'add_task' %}"
+       class="bg-indigo-500 hover:bg-indigo-600 px-6 py-3 rounded-xl font-semibold text-center transition">
+        + Create New Task
+    </a>
+
+</div>
+
+
+<!-- SEARCH AND FILTER -->
+
+<div class="glass-card rounded-2xl p-5 mb-8">
+
+    <form method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+
+        <!-- SEARCH -->
+
+        <input
+            type="text"
+            name="q"
+            value="{{ query }}"
+            placeholder="Search tasks..."
+            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white outline-none focus:border-indigo-500"
+        >
+
+        <!-- STATUS -->
+
+        <select name="status"
+            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white outline-none focus:border-indigo-500">
+
+            <option value="">All Status</option>
+
+            <option value="pending" {% if status == 'pending' %}selected{% endif %}>
+                Pending
+            </option>
+
+            <option value="completed" {% if status == 'completed' %}selected{% endif %}>
+                Completed
+            </option>
+
+            <option value="overdue" {% if status == 'overdue' %}selected{% endif %}>
+                Overdue
+            </option>
+
+        </select>
+
+        <!-- PRIORITY -->
+
+        <select name="priority"
+            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white outline-none focus:border-indigo-500">
+
+            <option value="">All Priorities</option>
+
+            <option value="high" {% if priority == 'high' %}selected{% endif %}>
+                High Priority
+            </option>
+
+            <option value="medium" {% if priority == 'medium' %}selected{% endif %}>
+                Medium Priority
+            </option>
+
+            <option value="low" {% if priority == 'low' %}selected{% endif %}>
+                Low Priority
+            </option>
+
+        </select>
+
+        <!-- SORT -->
+
+        <select name="sort"
+            class="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white outline-none focus:border-indigo-500">
+
+            <option value="newest" {% if sort == 'newest' %}selected{% endif %}>
+                Newest First
+            </option>
+
+            <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>
+                Oldest First
+            </option>
+
+            <option value="due_date" {% if sort == 'due_date' %}selected{% endif %}>
+                Due Date
+            </option>
+
+            <option value="priority" {% if sort == 'priority' %}selected{% endif %}>
+                Priority
+            </option>
+
+        </select>
+
+        <!-- BUTTONS -->
+
+        <div class="sm:col-span-2 lg:col-span-4 flex flex-wrap gap-3">
+
+            <button type="submit"
+                class="bg-indigo-500 hover:bg-indigo-600 px-6 py-3 rounded-xl font-semibold transition">
+                Apply Filters
+            </button>
+
+            <a href="{% url 'all_tasks' %}"
+                class="border border-slate-600 hover:bg-slate-800 px-6 py-3 rounded-xl font-semibold transition">
+                Reset Filters
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<!-- TASK COUNT -->
+
+<div class="flex items-center justify-between mb-5">
+
+    <h2 class="text-xl font-bold">
+        Your Tasks
+    </h2>
+
+    <span class="text-sm text-slate-400">
+       {{ page_obj.paginator.count }} tasks found
+    </span>
+
+</div>
+
+
+<!-- TASK LIST -->
+
+<div class="space-y-4">
+
+    {% for task in tasks %}
+
+    <div class="glass-card rounded-2xl p-5 md:p-6">
+
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+
+            <!-- TASK INFORMATION -->
+
+            <div class="flex items-start gap-4 flex-1 min-w-0">
+
+                <div class="w-11 h-11 shrink-0 rounded-xl bg-indigo-500/15 flex items-center justify-center text-indigo-400 text-xl">
+                    ✓
+                </div>
+
+                <div class="min-w-0">
+
+                    <h3 class="font-bold text-lg break-words
+                        {% if task.is_completed %}
+                            line-through text-slate-500
+                        {% endif %}">
+                        {{ task.title }}
+                    </h3>
+
+                    <p class="text-sm text-slate-400 mt-2 break-words">
+                        {{ task.description|default:"No description provided."|truncatechars:100 }}
+                    </p>
+
+                    <p class="text-xs text-slate-500 mt-3">
+                        Created: {{ task.created_at|date:"d M Y" }}
+
+                        {% if task.due_date %}
+                            <span class="mx-1">•</span>
+                            Due: {{ task.due_date|date:"d M Y" }}
+                        {% endif %}
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- BADGES -->
+
+            <div class="flex flex-wrap items-center gap-2">
+
+                <!-- PRIORITY -->
+
+                <span class="text-xs px-3 py-2 rounded-lg font-medium
+                    {% if task.priority == 'high' %}
+                        bg-rose-500/15 text-rose-400
+                    {% elif task.priority == 'medium' %}
+                        bg-amber-500/15 text-amber-400
+                    {% else %}
+                        bg-emerald-500/15 text-emerald-400
+                    {% endif %}">
+
+                    {{ task.get_priority_display }}
+
+                </span>
+
+
+                <!-- STATUS -->
+
+                <span class="text-xs px-3 py-2 rounded-lg font-medium
+                    {% if task.is_completed %}
+                        bg-emerald-500/15 text-emerald-400
+                    {% else %}
+                        bg-indigo-500/15 text-indigo-400
+                    {% endif %}">
+
+                    {% if task.is_completed %}
+                        Completed
+                    {% else %}
+                        Pending
+                    {% endif %}
+
+                </span>
+
+
+                <!-- OVERDUE -->
+
+                {% if task.due_date and task.due_date < today and not task.is_completed %}
+
+                    <span class="text-xs px-3 py-2 rounded-lg bg-rose-500/15 text-rose-400 font-medium">
+                        Overdue
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- ACTION BUTTONS -->
+
+            <div class="flex flex-wrap items-center gap-2">
+
+                <!-- EDIT -->
+
+                <a href="{% url 'edit_task' task.id %}"
+                   class="text-xs px-4 py-2.5 rounded-lg border border-indigo-400/30 text-indigo-400 hover:bg-indigo-500 hover:text-white transition">
+                    Edit
+                </a>
+
+
+                <!-- DELETE -->
+
+                <a href="{% url 'delete_task' task.id %}"
+                   class="text-xs px-4 py-2.5 rounded-lg border border-rose-400/30 text-rose-400 hover:bg-rose-500 hover:text-white transition">
+                    Delete
+                </a>
+
+
+                <!-- TOGGLE STATUS -->
+
+                <form method="POST" action="{% url 'toggle_task' task.id %}">
+                    {% csrf_token %}
+
+                    <button type="submit"
+                        class="text-xs px-4 py-2.5 rounded-lg border border-emerald-400/30 text-emerald-400 hover:bg-emerald-500 hover:text-white transition">
+
+                        {% if task.is_completed %}
+                            Mark Pending
+                        {% else %}
+                            Mark Completed
+                        {% endif %}
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% empty %}
+
+    <!-- EMPTY STATE -->
+
+    <div class="glass-card rounded-2xl text-center py-16 px-5">
+
+        <div class="text-5xl mb-5">📋</div>
+
+        <h3 class="text-xl font-bold">
+            No Tasks Found
+        </h3>
+
+        <p class="text-slate-400 text-sm mt-2">
+            Try another search or create your first task.
+        </p>
+
+        <a href="{% url 'add_task' %}"
+           class="inline-block mt-6 bg-indigo-500 hover:bg-indigo-600 px-6 py-3 rounded-xl font-semibold transition">
+            Create Task
+        </a>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+
+<!-- PAGINATION -->
+
+{% if page_obj.has_other_pages %}
+
+<div class="flex flex-wrap items-center justify-center gap-3 mt-10">
+
+    <!-- PREVIOUS -->
+
+    {% if page_obj.has_previous %}
+
+    <a href="?q={{ query|urlencode }}&status={{ status }}&priority={{ priority }}&sort={{ sort }}&page={{ page_obj.previous_page_number }}"
+       class="px-5 py-3 rounded-xl border border-slate-700 text-slate-300 hover:bg-indigo-500 hover:text-white transition">
+
+        ← Previous
+
+    </a>
+
+    {% else %}
+
+    <span class="px-5 py-3 rounded-xl border border-slate-800 text-slate-600 cursor-not-allowed">
+        ← Previous
+    </span>
+
+    {% endif %}
+
+
+    <!-- PAGE NUMBER -->
+
+    <span class="px-5 py-3 rounded-xl bg-indigo-500/15 text-indigo-400 font-semibold">
+
+        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+
+    </span>
+
+
+    <!-- NEXT -->
+
+    {% if page_obj.has_next %}
+
+    <a href="?q={{ query|urlencode }}&status={{ status }}&priority={{ priority }}&sort={{ sort }}&page={{ page_obj.next_page_number }}"
+       class="px-5 py-3 rounded-xl border border-slate-700 text-slate-300 hover:bg-indigo-500 hover:text-white transition">
+
+        Next →
+
+    </a>
+
+    {% else %}
+
+    <span class="px-5 py-3 rounded-xl border border-slate-800 text-slate-600 cursor-not-allowed">
+        Next →
+    </span>
+
+    {% endif %}
+
+</div>
+
+{% endif %}
+
+
+
+<!-- BACK TO DASHBOARD -->
+
+<div class="mt-8">
+
+    <a href="{% url 'dashboard' %}"
+       class="text-cyan-400 hover:text-cyan-300 text-sm transition">
+        ← Back to Dashboard
+    </a>
+
+</div>
+
+{% endblock %}
