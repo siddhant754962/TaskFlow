@@ -151,14 +151,12 @@
             min-width: 600px;
         }
 
-        /* NAVIGATION */
-
         nav {
             width: 100%;
             max-width: 100%;
         }
 
-        /* MOBILE RESPONSIVENESS */
+        /* MOBILE NAVBAR */
 
         @media (max-width: 480px) {
 
@@ -170,18 +168,6 @@
                 padding-left: 12px !important;
                 padding-right: 12px !important;
                 gap: 12px !important;
-                align-items: flex-start !important;
-            }
-
-            /* LOGO LEFT ALIGNMENT */
-
-            nav > div > a:first-child {
-                align-self: flex-start;
-                margin-right: auto;
-            }
-
-            nav a {
-                white-space: normal;
             }
 
             nav .text-2xl {
@@ -225,8 +211,6 @@
             }
         }
 
-        /* EXTRA SMALL MOBILE */
-
         @media (max-width: 360px) {
 
             nav .text-2xl {
@@ -251,16 +235,11 @@
             }
         }
 
-        /* TABLET AND DESKTOP */
-
         @media (min-width: 768px) {
-
             main {
                 width: 100%;
             }
         }
-
-        /* REDUCED MOTION */
 
         @media (prefers-reduced-motion: reduce) {
 
@@ -288,24 +267,46 @@
                     flex flex-col sm:flex-row
                     items-center justify-between gap-4">
 
-            <!-- LOGO LEFT -->
+            <!-- TOP ROW: LOGO LEFT + AVATAR RIGHT -->
 
-            <a href="/" class="flex items-center gap-3 shrink-0">
+            <div class="w-full sm:w-auto flex items-center justify-between">
 
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br
-                            from-indigo-500 to-cyan-400
-                            flex items-center justify-center
-                            shadow-lg shadow-indigo-500/20">
+                <!-- LOGO -->
 
-                    <span class="text-white text-xl font-bold">T</span>
+                <a href="/" class="flex items-center gap-3 shrink-0">
 
-                </div>
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br
+                                from-indigo-500 to-cyan-400
+                                flex items-center justify-center
+                                shadow-lg shadow-indigo-500/20">
 
-                <span class="text-2xl font-extrabold tracking-tight">
-                    Task<span class="gradient-text">Flow</span>
-                </span>
+                        <span class="text-white text-xl font-bold">T</span>
 
-            </a>
+                    </div>
+
+                    <span class="text-2xl font-extrabold tracking-tight">
+                        Task<span class="gradient-text">Flow</span>
+                    </span>
+
+                </a>
+
+                {% if user.is_authenticated %}
+
+                    <!-- AVATAR: TOP RIGHT, NORMAL FLOW -->
+
+                    <div class="w-9 h-9 rounded-full
+                                bg-indigo-500/20 border border-indigo-400/30
+                                flex items-center justify-center
+                                text-indigo-300 font-bold shrink-0"
+                         aria-label="Logged in as {{ user.username }}">
+
+                        {{ user.username|first|upper }}
+
+                    </div>
+
+                {% endif %}
+
+            </div>
 
             <!-- NAVIGATION LINKS -->
 
@@ -332,8 +333,6 @@
                         My Profile
                     </a>
 
-                    <!-- LOGOUT -->
-
                     <form method="POST" action="{% url 'logout' %}"
                           class="shrink-0">
 
@@ -350,18 +349,6 @@
                         </button>
 
                     </form>
-
-                    <!-- USER AVATAR: NORMAL FLOW -->
-
-                    <div class="w-9 h-9 rounded-full
-                                bg-indigo-500/20 border border-indigo-400/30
-                                flex items-center justify-center
-                                text-indigo-300 font-bold shrink-0"
-                         aria-label="Logged in as {{ user.username }}">
-
-                        {{ user.username|first|upper }}
-
-                    </div>
 
                 {% else %}
 
@@ -390,8 +377,6 @@
 
     <main class="w-full max-w-7xl mx-auto
                  px-4 sm:px-6 py-6 sm:py-10 flex-grow">
-
-        <!-- DJANGO MESSAGES -->
 
         {% if messages %}
 
@@ -447,8 +432,6 @@
         </div>
 
         {% endif %}
-
-        <!-- PAGE CONTENT -->
 
         {% block content %}
         {% endblock %}
